@@ -40,6 +40,7 @@ jobs:
           path: AA3-EV02/evidencias/
       - name: Generar entrega
         run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg
           pip install python-docx
           cd AA3-EV02
           python documentar.py
