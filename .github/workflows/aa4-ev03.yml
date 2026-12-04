@@ -1,0 +1,28 @@
+name: AA4-EV03 React
+on:
+  push:
+    paths:
+      - 'AA4-EV03/**'
+      - '.github/workflows/aa4-ev03.yml'
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AA4-EV03/motocore-react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DANIELA_TORO_AA4_EV03
+          path: |
+            AA4-EV03/motocore-react/src
+            AA4-EV03/motocore-react/index.html
+            AA4-EV03/motocore-react/package*.json
+            AA4-EV03/motocore-react/README.md
