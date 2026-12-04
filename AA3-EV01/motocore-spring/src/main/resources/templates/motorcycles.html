@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>MotoCore | Mis motos</title><link rel="stylesheet" th:href="@{/style.css}"></head>
+<body><main><header><strong>MOTO<span>CORE</span></strong><h1>Mis motos</h1><p>Gestiona tus motocicletas y su kilometraje.</p></header>
+<section><h2 th:text="${motorcycle.id == null ? 'Registrar motocicleta' : 'Editar motocicleta'}"></h2>
+<form method="post" th:action="@{/motorcycles}" th:object="${motorcycle}">
+<input type="hidden" th:field="*{id}">
+<label>Marca<input th:field="*{brand}" required maxlength="80"></label><small th:errors="*{brand}"></small>
+<label>Modelo<input th:field="*{model}" required maxlength="80"></label><small th:errors="*{model}"></small>
+<label>Placa<input th:field="*{plate}" required maxlength="12"></label><small th:errors="*{plate}"></small>
+<label>Kilometraje (km)<input type="number" min="0" th:field="*{mileage}" required></label><small th:errors="*{mileage}"></small>
+<button type="submit">Guardar motocicleta</button> <a th:href="@{/motorcycles}">Cancelar</a></form></section>
+<section><h2>Motocicletas registradas</h2><p th:if="${#lists.isEmpty(motorcycles)}">Aún no tienes motocicletas registradas.</p>
+<article th:each="m : ${motorcycles}"><h3 th:text="${m.brand + ' ' + m.model}"></h3><p th:text="${m.plate + ' · ' + m.mileage + ' km'}"></p><a th:href="@{/motorcycles/{id}/edit(id=${m.id})}">Editar</a>
+<form class="inline" method="post" th:action="@{/motorcycles/{id}/delete(id=${m.id})}" onsubmit="return confirm('¿Eliminar motocicleta?')"><button class="danger">Eliminar</button></form></article></section></main></body></html>
