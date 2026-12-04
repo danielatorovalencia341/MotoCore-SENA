@@ -1,0 +1,40 @@
+name: AA3-EV02 pruebas visuales
+on:
+  push:
+    paths:
+      - 'AA3-EV02/**'
+      - '.github/workflows/aa3-ev02.yml'
+  workflow_dispatch:
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: mvn -B clean package
+        working-directory: AA3-EV01/motocore-spring
+      - name: Iniciar aplicación
+        run: |
+          java -jar target/motocore-spring-1.0.0.jar --spring.datasource.url=jdbc:h2:mem:visual > /tmp/motocore.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -fsS http://localhost:8080/motorcycles > /dev/null; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/motocore.log
+          exit 1
+        working-directory: AA3-EV01/motocore-spring
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+        working-directory: AA3-EV02
+      - run: node browser-tests.cjs
+        working-directory: AA3-EV02
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: AA3-EV02-evidencias-navegador
+          path: AA3-EV02/evidencias/
