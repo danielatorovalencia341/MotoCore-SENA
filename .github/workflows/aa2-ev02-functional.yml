@@ -39,4 +39,7 @@ jobs:
           curl -fsS "$url" -o /tmp/page
           ! grep -q ABC123 /tmp/page
       - if: always()
-        run: docker logs motocore
+        run: |
+          docker logs motocore
+          docker exec motocore sh -c 'cat /usr/local/tomcat/logs/localhost.*.log' || true
+          curl -s http://localhost:8080/motocore/motorcycles || true
