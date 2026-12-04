@@ -1,0 +1,20 @@
+name: AA2-EV02 entrega ZIP
+on:
+  push:
+    paths:
+      - '.github/workflows/aa2-ev02-entrega.yml'
+  workflow_dispatch:
+jobs:
+  zip:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd AA2-EV02
+          zip -r ../DANIELATORO_AA2_EV02.zip .
+          unzip -t ../DANIELATORO_AA2_EV02.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DANIELATORO_AA2_EV02
+          path: AA2-EV02/**
+          if-no-files-found: error
