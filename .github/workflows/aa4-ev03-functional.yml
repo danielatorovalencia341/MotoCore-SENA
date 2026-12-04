@@ -24,3 +24,13 @@ jobs:
           npm run preview -- --host localhost > /tmp/motocore.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:4173 >/dev/null && break; sleep 1; done
           node tests/smoke.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DANIELA_TORO_AA4_EV03
+          path: |
+            AA4-EV03/motocore-react/src
+            AA4-EV03/motocore-react/tests
+            AA4-EV03/motocore-react/index.html
+            AA4-EV03/motocore-react/package*.json
+            AA4-EV03/motocore-react/README.md
+            AA4-EV03/motocore-react/REPOSITORIO.txt
