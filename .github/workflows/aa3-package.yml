@@ -1,0 +1,23 @@
+name: AA3-EV01 paquete final
+on:
+  push:
+    paths:
+      - '.github/workflows/aa3-package.yml'
+  workflow_dispatch:
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: mvn -B clean verify
+        working-directory: AA3-EV01/motocore-spring
+      - run: mkdir -p entrega && git archive HEAD:AA3-EV01 | tar -x -C entrega
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DANIELA_TORO_AA3_EV01
+          path: entrega/
+          if-no-files-found: error
