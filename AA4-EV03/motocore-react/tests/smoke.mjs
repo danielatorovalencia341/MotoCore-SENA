@@ -20,7 +20,8 @@ try {
   for(let i=0;i<await inputs.count();i++){
    const input=inputs.nth(i),type=await input.getAttribute('type');
    const label=await input.locator('..').innerText();
-   await input.fill(label.includes('Placa')?'ABC12D':label.includes('Año')?'2024':type==='number'?'100':type==='date'?'2026-12-04':type==='tel'?'3001234567':'Prueba');
+   const examples={'Marca':'Yamaha','Modelo':'FZ 2.0','Placa':'ABC12D','Placa de motocicleta':'ABC12D','Año':'2024','Cilindraje (cc)':'149','Kilometraje':'12500','Tipo':'Cambio de aceite','Descripción':name==='Gastos'?'Tanqueo de gasolina':'Cambio de aceite y revisión general','Costo COP':'65000','Notas':'Revisar en el próximo servicio','Categoría':'Combustible','Valor COP':'35000','Origen':'Santa Rosa de Cabal','Destino':'Pereira','Distancia (km)':'28','Recordatorio':'Próximo cambio de aceite','Kilometraje objetivo':'15000','Nombre':'Taller Moto Centro (demo)','Servicio':'Mantenimiento preventivo','Dirección':'Sector centro','Contacto adicional':'Recepción del taller'};
+   await input.fill(examples[label.trim()] ?? (type==='number'?'100':type==='date'?'2026-12-04':type==='tel'?'3000000000':'Registro de demostración'));
   }
   await page.getByRole('button',{name:'Guardar'}).click();
   await page.getByRole('button',{name:'Editar'}).waitFor();
@@ -28,7 +29,7 @@ try {
   await page.getByRole('button',{name:'Editar'}).click();
   const editInput=page.locator('form input').first();
   const editLabel=await editInput.locator('..').innerText();
-  const edited=editLabel.includes('Placa')?'XYZ34E':'Editado';
+  const edited=editLabel.includes('Placa')?'XYZ34E':name==='Motocicletas'?'Honda':'Taller Moto Centro - actualizado';
   await editInput.fill(edited);
   await page.getByRole('button',{name:'Guardar'}).click();
   await page.getByText(edited,{exact:false}).first().waitFor();
