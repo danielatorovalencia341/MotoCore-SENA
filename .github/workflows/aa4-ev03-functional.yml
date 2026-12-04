@@ -34,3 +34,7 @@ jobs:
             AA4-EV03/motocore-react/package*.json
             AA4-EV03/motocore-react/README.md
             AA4-EV03/motocore-react/REPOSITORIO.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Capturas-MotoCore
+          path: AA4-EV03/motocore-react/capturas
