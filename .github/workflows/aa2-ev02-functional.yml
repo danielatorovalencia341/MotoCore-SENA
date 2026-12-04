@@ -1,0 +1,42 @@
+name: AA2-EV02 pruebas funcionales
+on:
+  push:
+    paths:
+      - 'AA2-EV02/**'
+      - '.github/workflows/aa2-ev02-functional.yml'
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - run: mvn -B clean package
+        working-directory: AA2-EV02/motocore-web
+      - name: Ejecutar Tomcat y verificar formularios
+        run: |
+          set -eu
+          docker run -d --name motocore -p 8080:8080 -v "$PWD/AA2-EV02/motocore-web/target/motocore-web-1.0.0.war:/usr/local/tomcat/webapps/motocore.war:ro" tomcat:10.1-jdk17-temurin
+          url=http://localhost:8080/motocore/motorcycles
+          for i in $(seq 1 60); do
+            if curl -fsS "$url" -o /tmp/page; then break; fi
+            sleep 2
+          done
+          grep -q 'Registrar motocicleta' /tmp/page
+          curl -fsS -d 'action=create&brand=Yamaha&model=FZ&plate=ABC123' "$url"
+          curl -fsS "$url" -o /tmp/page
+          grep -q ABC123 /tmp/page
+          id=$(sed -n 's/.*name="id" value="\([0-9]*\)".*/\1/p' /tmp/page | head -1)
+          test -n "$id"
+          curl -fsS -d "action=update&id=$id&brand=Yamaha&model=FZS&plate=ABC123" "$url"
+          curl -fsS "$url" | grep -q FZS
+          test "$(curl -s -o /dev/null -w '%{http_code}' -d 'action=create&brand=Yamaha&model=FZ&plate=ABC123' "$url")" = 409
+          test "$(curl -s -o /dev/null -w '%{http_code}' -d 'action=create&brand=&model=FZ&plate=ABC123' "$url")" = 400
+          curl -fsS -d "action=delete&id=$id" "$url"
+          curl -fsS "$url" -o /tmp/page
+          ! grep -q ABC123 /tmp/page
+      - if: always()
+        run: docker logs motocore
