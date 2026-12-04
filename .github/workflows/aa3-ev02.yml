@@ -38,3 +38,18 @@ jobs:
         with:
           name: AA3-EV02-evidencias-navegador
           path: AA3-EV02/evidencias/
+      - name: Generar entrega
+        run: |
+          pip install python-docx
+          cd AA3-EV02
+          python documentar.py
+          mkdir -p ../entrega/motocore-spring
+          ffmpeg -y -i evidencias/demostracion.webm -c:v libx264 -pix_fmt yuv420p ../entrega/Demostracion_MotoCore.mp4
+          cp Informe_AA3_EV02.docx PLAN_PRUEBAS.md browser-tests.cjs documentar.py ../entrega/
+          cp evidencias/resultados.json ../entrega/
+          printf '%s\n' 'https://github.com/danielatorovalencia341/MotoCore-SENA' > ../entrega/ENLACE_REPOSITORIO.txt
+          git archive HEAD:AA3-EV01/motocore-spring | tar -x -C ../entrega/motocore-spring
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DANIELA_TORO_AA3_EV02
+          path: entrega/
