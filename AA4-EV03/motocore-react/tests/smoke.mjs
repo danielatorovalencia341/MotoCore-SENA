@@ -1,0 +1,32 @@
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true});
+try {
+ const page=await browser.newPage({viewport:{width:390,height:844}});
+ await page.goto('http://localhost:4173');
+ await page.getByLabel('Correo electrónico').fill('demo@example.com');
+ await page.getByLabel('Contraseña').fill('demo123');
+ await page.getByRole('button',{name:'Ingresar'}).click();
+ await page.getByRole('heading',{name:'Panel de control'}).waitFor();
+ for(const name of ['Motocicletas','Mantenimientos','Gastos','Viajes','Alertas','Proveedores']){
+  await page.getByRole('button',{name,exact:true}).click();
+  await page.getByRole('heading',{name,exact:true}).waitFor();
+  await page.getByRole('button',{name:'Nuevo registro'}).click();
+  const inputs=page.locator('form input');
+  for(let i=0;i<await inputs.count();i++){
+   const input=inputs.nth(i),type=await input.getAttribute('type');
+   await input.fill(type==='number'?'100':type==='date'?'2026-12-04':type==='tel'?'3001234567':'Prueba');
+  }
+  await page.getByRole('button',{name:'Guardar'}).click();
+  await page.getByRole('button',{name:'Editar'}).waitFor();
+  await page.getByRole('button',{name:'Editar'}).click();
+  await page.locator('form input').first().fill('Editado');
+  await page.getByRole('button',{name:'Guardar'}).click();
+  await page.getByText('Editado',{exact:false}).first().waitFor();
+  await page.getByRole('button',{name:'Eliminar'}).click();
+  await page.getByRole('button',{name:'Confirmar'}).click();
+  await page.getByText('No hay registros todavía.').waitFor();
+ }
+ assert.equal(await page.evaluate(()=>Object.values(JSON.parse(localStorage.getItem('motocore-v1'))).every(a=>a.length===0)),true);
+ console.log('Pruebas de navegación y CRUD completadas');
+} finally {await browser.close()}
