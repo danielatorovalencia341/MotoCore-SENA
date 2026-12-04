@@ -19,15 +19,19 @@ try {
   const inputs=page.locator('form input');
   for(let i=0;i<await inputs.count();i++){
    const input=inputs.nth(i),type=await input.getAttribute('type');
-   await input.fill(type==='number'?'100':type==='date'?'2026-12-04':type==='tel'?'3001234567':'Prueba');
+   const label=await input.locator('..').innerText();
+   await input.fill(label.includes('Placa')?'ABC12D':label.includes('Año')?'2024':type==='number'?'100':type==='date'?'2026-12-04':type==='tel'?'3001234567':'Prueba');
   }
   await page.getByRole('button',{name:'Guardar'}).click();
   await page.getByRole('button',{name:'Editar'}).waitFor();
   await page.screenshot({path:'capturas/'+name+'.png',fullPage:true});
   await page.getByRole('button',{name:'Editar'}).click();
-  await page.locator('form input').first().fill('Editado');
+  const editInput=page.locator('form input').first();
+  const editLabel=await editInput.locator('..').innerText();
+  const edited=editLabel.includes('Placa')?'XYZ34E':'Editado';
+  await editInput.fill(edited);
   await page.getByRole('button',{name:'Guardar'}).click();
-  await page.getByText('Editado',{exact:false}).first().waitFor();
+  await page.getByText(edited,{exact:false}).first().waitFor();
   await page.getByRole('button',{name:'Eliminar'}).click();
   await page.getByRole('button',{name:'Confirmar'}).click();
   await page.getByText('No hay registros todavía.').waitFor();
