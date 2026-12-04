@@ -1,0 +1,26 @@
+name: AA4-EV03 pruebas funcionales
+on:
+  push:
+    paths:
+      - 'AA4-EV03/**'
+      - '.github/workflows/aa4-ev03-functional.yml'
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AA4-EV03/motocore-react
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - run: |
+          npm run preview -- --host localhost > /tmp/motocore.log 2>&1 &
+          for i in $(seq 1 30); do curl -fsS http://localhost:4173 >/dev/null && break; sleep 1; done
+          node tests/smoke.mjs
