@@ -1,0 +1,21 @@
+name: AA3-EV01 compilacion y pruebas
+on:
+  push:
+    paths:
+      - 'AA3-EV01/**'
+      - '.github/workflows/aa3-ev01.yml'
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: AA3-EV01/motocore-spring
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: mvn -B clean verify
