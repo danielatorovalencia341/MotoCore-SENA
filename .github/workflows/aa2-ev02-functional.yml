@@ -14,7 +14,14 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-      - run: mvn -B clean package
+          cache: maven
+          cache-dependency-path: AA2-EV02/motocore-web/pom.xml
+      - run: |
+          for attempt in 1 2 3; do
+            if mvn -B clean package; then exit 0; fi
+            sleep 20
+          done
+          exit 1
         working-directory: AA2-EV02/motocore-web
       - name: Ejecutar Tomcat y verificar formularios
         run: |
