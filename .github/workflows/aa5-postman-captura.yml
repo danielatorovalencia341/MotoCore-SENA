@@ -1,5 +1,8 @@
 name: Captura Postman AA5-EV02
 on:
+  push:
+    paths:
+      - '.github/workflows/aa5-postman-captura.yml'
   workflow_dispatch:
 jobs:
   desktop:
