@@ -1,0 +1,52 @@
+name: AA5 EV02 demostracion Newman
+on:
+  push:
+    paths: ['.github/workflows/aa5-newman-entrega.yml']
+  workflow_dispatch:
+jobs:
+  entrega:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xterm ffmpeg imagemagick
+          npm install -g newman newman-reporter-htmlextra
+          mvn -B -f AA5-EV01/pom.xml package
+          java -jar AA5-EV01/target/auth-api-1.0.0.jar > /tmp/api.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/auth/login | grep -Eq '400|405'; then break; fi
+            sleep 1
+          done
+      - run: |
+          mkdir -p entrega/resultados
+          cp -r AA5-EV01 entrega/proyecto
+          rm -rf entrega/proyecto/target
+          cp -r AA5-EV02 entrega/coleccion
+          printf 'POST http://localhost:8080/api/auth/registro\nPOST http://localhost:8080/api/auth/login\n' > entrega/ENDPOINT.txt
+          printf 'https://github.com/danielatorovalencia341/MotoCore-SENA\n' > entrega/REPOSITORIO.txt
+          Xvfb :99 -screen 0 1280x900x24 &
+          export DISPLAY=:99
+          sleep 2
+          ffmpeg -y -f x11grab -video_size 1280x900 -framerate 15 -i :99 -t 45 -pix_fmt yuv420p entrega/Demostracion_Newman.mp4 >/tmp/ffmpeg.log 2>&1 &
+          recorder=$!
+          xterm -geometry 125x48+0+0 -fa Monospace -fs 13 -bg white -fg black -hold -e bash -c 'echo "MotoCore | AA5-EV02 | Pruebas de API con Newman"; sleep 3; set -o pipefail; newman run AA5-EV02/MotoCore.postman_collection.json --delay-request 1200 --reporters cli,json,htmlextra --reporter-json-export entrega/resultados/postman.json --reporter-htmlextra-export entrega/resultados/informe.html | tee entrega/resultados/consola.txt; echo $? > /tmp/newman-exit' &
+          for i in $(seq 1 35); do
+            sleep 1
+            if [ -f /tmp/newman-exit ]; then break; fi
+          done
+          import -window root entrega/resultados/Captura_Newman.png
+          wait "$recorder"
+          test "$(cat /tmp/newman-exit)" = 0
+          cp /tmp/api.log entrega/resultados/api.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Daniela_Toro_AA5_EV02_Newman
+          path: entrega/
