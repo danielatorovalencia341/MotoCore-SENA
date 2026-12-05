@@ -1,0 +1,40 @@
+name: AA5-EV02 pruebas Postman
+on:
+  push:
+    paths:
+      - 'AA5-EV02/**'
+      - '.github/workflows/aa5-ev02.yml'
+  workflow_dispatch:
+jobs:
+  testing:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: mvn -B -f AA5-EV01/pom.xml package
+      - run: |
+          java -jar AA5-EV01/target/auth-api-1.0.0.jar > api.log 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -s -o /dev/null http://localhost:8080/; then exit 0; fi
+            sleep 1
+          done
+          cat api.log
+          exit 1
+      - run: npm install -g newman
+      - run: |
+          mkdir -p resultados
+          set -o pipefail
+          newman run AA5-EV02/MotoCore.postman_collection.json -r cli,json --reporter-json-export resultados/postman.json | tee resultados/consola.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Resultados-Postman-AA5-EV02
+          path: |
+            resultados/
+            api.log
