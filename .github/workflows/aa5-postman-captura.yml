@@ -41,8 +41,9 @@ jobs:
           npm install -g newman newman-reporter-htmlextra
           set -o pipefail
           newman run AA5-EV02/MotoCore.postman_collection.json --reporters cli,json,htmlextra --reporter-json-export resultados/postman.json --reporter-htmlextra-export resultados/informe-postman.html | tee resultados/consola.txt
-      - name: Open Postman and import MotoCore collection
+      - name: Open Postman and inspect import availability
         if: always()
+        timeout-minutes: 3
         continue-on-error: true
         run: |
           mkdir -p capturas
@@ -65,22 +66,22 @@ jobs:
           xdotool windowmap "$WID" || true
           xdotool windowraise "$WID" || true
           xdotool windowfocus "$WID" || true
-          sleep 15
+          sleep 8
           import -window root capturas/01-postman-bienvenida.png
           # Continuar sin iniciar sesión desde la pantalla inicial.
           xdotool mousemove 720 657 click 1
-          sleep 20
+          sleep 8
           import -window root capturas/02-postman-sin-cuenta.png
           # Abrir el Lightweight API Client de Postman.
           xdotool mousemove 1060 495 click 1
-          sleep 20
+          sleep 8
           import -window root capturas/03-postman-cliente.png
           # Abrir el cuadro nativo de importación de Postman.
           xdotool mousemove 426 184 click 1
-          sleep 6
+          sleep 5
           import -window root capturas/04-dialogo-importacion.png
           # La siguiente fase seleccionará el archivo desde el diálogo visible.
-          timeout 35s ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 12 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4 || true
+          timeout 35s ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 8 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4 || true
           cp /tmp/postman.log capturas/ || true
           cp /tmp/openbox.log capturas/ || true
           cp api.log resultados/ || true
