@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - 'AA5-EV04/**'
+      - 'AA5-EV03/motocore-api/**'
       - '.github/workflows/aa5-ev04.yml'
   workflow_dispatch:
 jobs:
