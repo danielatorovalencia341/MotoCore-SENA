@@ -1,4 +1,4 @@
-name: Captura Postman AA5-EV02
+name: Captura y video Postman AA5-EV02
 on:
   push:
     paths:
@@ -7,7 +7,7 @@ on:
 jobs:
   desktop:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: sudo apt-get update -qq && sudo apt-get install -y xvfb xdotool ffmpeg imagemagick
@@ -20,13 +20,22 @@ jobs:
           sleep 3
           /tmp/Postman/Postman --no-sandbox --disable-gpu >/tmp/postman.log 2>&1 &
           sleep 35
-          import -window root capturas/postman-bienvenida.png
-          xdotool mousemove 720 656 click 1
+          import -window root capturas/01-postman-bienvenida.png
+          xdotool mousemove 720 657 click 1
+          sleep 30
+          import -window root capturas/02-postman-espacio-trabajo.png
+          # Abrir diálogo de importación y seleccionar la colección del repositorio.
+          xdotool key ctrl+o
+          sleep 4
+          xdotool type --clearmodifiers "$GITHUB_WORKSPACE/AA5-EV02/MotoCore.postman_collection.json"
+          xdotool key Return
           sleep 20
-          import -window root capturas/postman-espacio-trabajo.png
-          ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 20 -pix_fmt yuv420p capturas/sesion-postman.mp4
+          import -window root capturas/03-postman-coleccion.png
+          # Grabar una demostración de la interfaz ya abierta y la colección importada.
+          ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 25 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4
+          cp /tmp/postman.log capturas/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Postman-capturas-video
+          name: Postman-capturas-video-AA5-EV02
           path: capturas/
