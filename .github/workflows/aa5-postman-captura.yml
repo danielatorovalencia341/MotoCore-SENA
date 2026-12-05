@@ -29,8 +29,8 @@ jobs:
           java -jar AA5-EV01/target/auth-api-1.0.0.jar > api.log 2>&1 &
           ready=0
           for i in $(seq 1 60); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/auth/login -H 'Content-Type: application/json' -d '{}')
-            if [ -n "$code" ] && [ "$code" != "000" ]; then ready=1; break; fi
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/auth/login)
+            if [ "$code" = "405" ]; then ready=1; break; fi
             sleep 1
           done
           if [ "$ready" -ne 1 ]; then cat api.log; exit 1; fi
@@ -50,22 +50,21 @@ jobs:
           export DISPLAY=:99
           sleep 3
           /tmp/Postman/Postman --no-sandbox --disable-gpu >/tmp/postman.log 2>&1 &
-          sleep 35
+          # Esperar que Postman cree y muestre su ventana principal.
+          for i in $(seq 1 30); do
+            WID=$(xdotool search --onlyvisible --name "Postman" 2>/dev/null | head -1 || true)
+            [ -n "$WID" ] && break
+            sleep 2
+          done
+          [ -n "$WID" ] || { echo "No se encontró la ventana visible de Postman"; cat /tmp/postman.log; exit 1; }
+          xdotool windowactivate --sync "$WID"
+          sleep 15
           import -window root capturas/01-postman-bienvenida.png
+          # Abrir el cliente ligero desde el botón visible de la pantalla de bienvenida.
           xdotool mousemove 1060 495 click 1
-          sleep 25
+          sleep 30
           import -window root capturas/02-postman-api-client.png
-          # Abrir selector de importación desde el cliente.
-          xdotool key ctrl+o
-          sleep 5
-          import -window root capturas/03-dialogo-importacion.png
-          # Escribir ruta de la colección real si el diálogo está activo.
-          xdotool key ctrl+l
-          sleep 1
-          xdotool type --clearmodifiers "$GITHUB_WORKSPACE/AA5-EV02/MotoCore.postman_collection.json"
-          xdotool key Return
-          sleep 20
-          import -window root capturas/04-coleccion-importada.png
+          # Mantener una grabación continua de la interfaz real para inspección.
           ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 25 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4
           cp /tmp/postman.log capturas/ || true
           cp api.log resultados/ || true
