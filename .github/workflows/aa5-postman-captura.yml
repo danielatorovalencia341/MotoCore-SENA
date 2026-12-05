@@ -25,17 +25,17 @@ jobs:
           mvn -B -f AA5-EV01/pom.xml package
           java -jar AA5-EV01/target/auth-api-1.0.0.jar > api.log 2>&1 &
           for i in $(seq 1 60); do
-            if curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/auth/login | grep -Eq '400|405'; then break; fi
+            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/auth/login)
+            if [ "$code" = "400" ] || [ "$code" = "405" ]; then break; fi
             sleep 1
           done
-          curl -s -o /dev/null -w 'API HTTP %{http_code}\n' http://localhost:8080/api/auth/login
-      - name: Run Postman collection with Newman
+      - name: Run collection with Newman
         run: |
           npm install -g newman newman-reporter-htmlextra
           mkdir -p resultados capturas
           set -o pipefail
           newman run AA5-EV02/MotoCore.postman_collection.json --reporters cli,json,htmlextra --reporter-json-export resultados/postman.json --reporter-htmlextra-export resultados/informe-postman.html | tee resultados/consola.txt
-      - name: Launch Postman desktop and record genuine UI
+      - name: Open Postman client and import project collection
         if: always()
         run: |
           curl -fL --retry 2 https://dl.pstmn.io/download/latest/linux64 -o /tmp/postman.tar.gz
@@ -44,22 +44,24 @@ jobs:
           export DISPLAY=:99
           sleep 3
           /tmp/Postman/Postman --no-sandbox --disable-gpu >/tmp/postman.log 2>&1 &
-          sleep 40
-          import -window root capturas/01-postman-bienvenida.png
-          # La opción visible en esta pantalla permite continuar sin iniciar sesión.
-          xdotool mousemove 720 657 click 1
           sleep 35
-          import -window root capturas/02-postman-inicio.png
-          # Importar el archivo JSON real que está versionado en el repositorio.
-          xdotool key ctrl+o
+          import -window root capturas/01-postman-bienvenida.png
+          # Botón visible "Open Lightweight API Client" en la pantalla sin cuenta.
+          xdotool mousemove 1060 495 click 1
+          sleep 25
+          import -window root capturas/02-postman-api-client.png
+          # Usar el botón Import de la interfaz del cliente.
+          xdotool mousemove 455 625 click 1
           sleep 5
+          import -window root capturas/03-dialogo-importacion.png
+          # En el selector de archivos, escribir la ruta absoluta de la colección real.
           xdotool key ctrl+l
-          sleep 2
+          sleep 1
           xdotool type --clearmodifiers "$GITHUB_WORKSPACE/AA5-EV02/MotoCore.postman_collection.json"
           xdotool key Return
-          sleep 25
-          import -window root capturas/03-coleccion-importada.png
-          # Video continuo de la interfaz de Postman después de la importación.
+          sleep 20
+          import -window root capturas/04-coleccion-importada.png
+          # Video continuo de la interfaz; no se declara ejecución visual si la colección no aparece.
           ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 25 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4
           cp /tmp/postman.log capturas/
           cp api.log resultados/
