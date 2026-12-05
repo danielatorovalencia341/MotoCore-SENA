@@ -7,7 +7,7 @@ on:
 jobs:
   desktop:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - run: |
@@ -21,12 +21,21 @@ jobs:
           export DISPLAY=:99
           sleep 3
           /tmp/Postman/Postman --no-sandbox --disable-gpu >/tmp/postman.log 2>&1 &
-          sleep 45
-          xdotool search --onlyvisible --name Postman || true
-          import -window root capturas/postman-inicio.png
+          sleep 40
+          import -window root capturas/01-postman-bienvenida.png
+          xdotool mousemove 720 657 click 1
+          sleep 30
+          import -window root capturas/02-postman-espacio-trabajo.png
+          xdotool key ctrl+o
+          sleep 4
+          xdotool type --clearmodifiers "$GITHUB_WORKSPACE/AA5-EV02/MotoCore.postman_collection.json"
+          xdotool key Return
+          sleep 20
+          import -window root capturas/03-postman-coleccion.png
+          ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 25 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4
           cp /tmp/postman.log capturas/
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: Postman-diagnostico
+          name: Postman-capturas-video-AA5-EV02
           path: capturas/
