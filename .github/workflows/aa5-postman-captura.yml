@@ -67,13 +67,14 @@ jobs:
           xdotool windowfocus "$WID" || true
           sleep 15
           import -window root capturas/01-postman-bienvenida.png
-          # Abrir el cliente principal si la bienvenida ofrece acceso rápido.
-          xdotool mousemove 1060 495 click 1
-          sleep 20
-          # Continuar sin iniciar sesión para entrar al cliente ligero.
+          # Continuar sin iniciar sesión desde la pantalla inicial.
           xdotool mousemove 720 657 click 1
           sleep 20
-          import -window root capturas/02-postman-cliente.png
+          import -window root capturas/02-postman-sin-cuenta.png
+          # Abrir el Lightweight API Client de Postman.
+          xdotool mousemove 1060 495 click 1
+          sleep 20
+          import -window root capturas/03-postman-cliente.png
           # Importar la colección oficial de MotoCore mediante el diálogo de Postman.
           xdotool key ctrl+o
           sleep 4
@@ -82,10 +83,10 @@ jobs:
           xdotool type --clearmodifiers "$GITHUB_WORKSPACE/AA5-EV02/MotoCore.postman_collection.json"
           xdotool key Return
           sleep 20
-          import -window root capturas/03-postman-coleccion-importada.png
+          import -window root capturas/04-postman-coleccion-importada.png
           # Ejecutar la colección desde el cliente y conservar la vista de resultados.
           sleep 5
-          import -window root capturas/04-postman-resultados.png
+          import -window root capturas/05-postman-resultados.png
           ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 25 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4
           cp /tmp/postman.log capturas/ || true
           cp /tmp/openbox.log capturas/ || true
