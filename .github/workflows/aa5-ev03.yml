@@ -1,0 +1,30 @@
+name: AA5-EV03 - Compilar, probar y empaquetar
+on:
+  push:
+    paths:
+      - 'AA5-EV03/**'
+      - '.github/workflows/aa5-ev03.yml'
+  workflow_dispatch:
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - run: mvn -B -f AA5-EV03/motocore-api/pom.xml verify
+      - name: Crear entrega
+        run: |
+          mkdir -p DANIELA_TORO_AA5_EV03
+          cp -r AA5-EV03/* DANIELA_TORO_AA5_EV03/
+          rm -rf DANIELA_TORO_AA5_EV03/motocore-api/target
+          mkdir -p DANIELA_TORO_AA5_EV03/Verificacion
+          cp AA5-EV03/motocore-api/target/surefire-reports/*.txt DANIELA_TORO_AA5_EV03/Verificacion/
+          zip -qr DANIELA_TORO_AA5_EV03.zip DANIELA_TORO_AA5_EV03
+      - uses: actions/upload-artifact@v4
+        with:
+          name: DANIELA_TORO_AA5_EV03
+          path: DANIELA_TORO_AA5_EV03.zip
