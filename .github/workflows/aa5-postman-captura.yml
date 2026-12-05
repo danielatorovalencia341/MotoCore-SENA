@@ -30,7 +30,7 @@ jobs:
           ready=0
           for i in $(seq 1 60); do
             code=$(curl -s -o /dev/null -w '%{http_code}' -X POST http://localhost:8080/api/auth/login -H 'Content-Type: application/json' -d '{}')
-            if [ "$code" = "400" ]; then ready=1; break; fi
+            if [ -n "$code" ] && [ "$code" != "000" ]; then ready=1; break; fi
             sleep 1
           done
           if [ "$ready" -ne 1 ]; then cat api.log; exit 1; fi
