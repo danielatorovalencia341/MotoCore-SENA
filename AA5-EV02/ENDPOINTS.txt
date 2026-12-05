@@ -1,0 +1,7 @@
+MotoCore – AA5-EV02
+Base: http://localhost:8080
+Content-Type: application/json
+POST /api/auth/registro
+POST /api/auth/login
+Cuerpo: {"usuario":"motero_demo","contrasena":"MotoDemo2026"}
+Registro: 201, 400, 409. Login: 200, 400, 401.
