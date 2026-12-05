@@ -80,7 +80,7 @@ jobs:
           sleep 6
           import -window root capturas/04-dialogo-importacion.png
           # La siguiente fase seleccionará el archivo desde el diálogo visible.
-          ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 25 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4
+          timeout 35s ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 12 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4 || true
           cp /tmp/postman.log capturas/ || true
           cp /tmp/openbox.log capturas/ || true
           cp api.log resultados/ || true
