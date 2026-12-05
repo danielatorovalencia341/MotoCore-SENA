@@ -1,0 +1,32 @@
+name: Postman escritorio AA5-EV02
+on:
+  push:
+    paths:
+      - '.github/workflows/aa5-postman-desktop.yml'
+  workflow_dispatch:
+jobs:
+  desktop:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y xvfb xdotool ffmpeg imagemagick
+          curl -fL --retry 2 https://dl.pstmn.io/download/latest/linux64 -o /tmp/postman.tar.gz
+          tar -xzf /tmp/postman.tar.gz -C /tmp
+      - run: |
+          mkdir -p capturas
+          Xvfb :99 -screen 0 1440x900x24 &
+          export DISPLAY=:99
+          sleep 3
+          /tmp/Postman/Postman --no-sandbox --disable-gpu >/tmp/postman.log 2>&1 &
+          sleep 45
+          xdotool search --onlyvisible --name Postman || true
+          import -window root capturas/postman-inicio.png
+          cp /tmp/postman.log capturas/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: Postman-diagnostico
+          path: capturas/
