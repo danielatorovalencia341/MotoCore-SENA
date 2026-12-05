@@ -75,18 +75,11 @@ jobs:
           xdotool mousemove 1060 495 click 1
           sleep 20
           import -window root capturas/03-postman-cliente.png
-          # Importar la colección oficial de MotoCore mediante el diálogo de Postman.
-          xdotool key ctrl+o
-          sleep 4
-          xdotool key ctrl+l
-          sleep 1
-          xdotool type --clearmodifiers "$GITHUB_WORKSPACE/AA5-EV02/MotoCore.postman_collection.json"
-          xdotool key Return
-          sleep 20
-          import -window root capturas/04-postman-coleccion-importada.png
-          # Ejecutar la colección desde el cliente y conservar la vista de resultados.
-          sleep 5
-          import -window root capturas/05-postman-resultados.png
+          # Abrir el cuadro nativo de importación de Postman.
+          xdotool mousemove 426 184 click 1
+          sleep 6
+          import -window root capturas/04-dialogo-importacion.png
+          # La siguiente fase seleccionará el archivo desde el diálogo visible.
           ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 25 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4
           cp /tmp/postman.log capturas/ || true
           cp /tmp/openbox.log capturas/ || true
