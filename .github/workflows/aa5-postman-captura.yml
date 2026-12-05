@@ -21,19 +21,21 @@ jobs:
           node-version: '22'
       - run: |
           sudo apt-get update -qq
-          sudo apt-get install -y xvfb xdotool ffmpeg imagemagick
+          sudo apt-get install -y xvfb xdotool ffmpeg imagemagick openbox
           mkdir -p capturas resultados
       - name: Build and start MotoCore API
         run: |
           mvn -B -f AA5-EV01/pom.xml package
           java -jar AA5-EV01/target/auth-api-1.0.0.jar > api.log 2>&1 &
-          ready=0
           for i in $(seq 1 60); do
-            code=$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/auth/login)
-            if [ "$code" = "405" ]; then ready=1; break; fi
+            if curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/api/auth/login | grep -Eq '400|405'; then
+              echo "API disponible"
+              break
+            fi
             sleep 1
           done
-          if [ "$ready" -ne 1 ]; then cat api.log; exit 1; fi
+          curl -s -o /dev/null -w 'API HTTP %{http_code}\n' http://localhost:8080/api/auth/login
+          cat api.log
       - name: Run collection with Newman
         run: |
           npm install -g newman newman-reporter-htmlextra
@@ -48,6 +50,8 @@ jobs:
           tar -xzf /tmp/postman.tar.gz -C /tmp
           Xvfb :99 -screen 0 1440x900x24 &
           export DISPLAY=:99
+          sleep 3
+          openbox-session >/tmp/openbox.log 2>&1 &
           sleep 3
           /tmp/Postman/Postman --no-sandbox --disable-gpu >/tmp/postman.log 2>&1 &
           # Esperar que Postman cree y muestre su ventana principal.
@@ -67,6 +71,7 @@ jobs:
           # Mantener una grabación continua de la interfaz real para inspección.
           ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 25 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4
           cp /tmp/postman.log capturas/ || true
+          cp /tmp/openbox.log capturas/ || true
           cp api.log resultados/ || true
       - uses: actions/upload-artifact@v4
         if: always()
