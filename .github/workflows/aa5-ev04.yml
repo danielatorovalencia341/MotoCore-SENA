@@ -1,0 +1,47 @@
+name: AA5-EV04 - Verificar coleccion Postman
+on:
+  push:
+    paths:
+      - 'AA5-EV04/**'
+      - '.github/workflows/aa5-ev04.yml'
+  workflow_dispatch:
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: mvn -B -f AA5-EV03/motocore-api/pom.xml verify
+      - run: npm install -g newman
+      - name: Ejecutar pruebas reales
+        run: |
+          mkdir -p resultados
+          export PORT=8081
+          export JWT_SECRET="$(openssl rand -base64 32)"
+          java -jar AA5-EV03/motocore-api/target/motocore-api-1.0.0.jar > resultados/servidor.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do curl -fs http://localhost:8081/api/health && break; sleep 1; done
+          set -o pipefail
+          newman run AA5-EV04/MotoCore.postman_collection.json -r cli,json --reporter-json-export resultados/newman.json | tee resultados/newman.txt
+      - name: Preparar paquete para pruebas de escritorio
+        if: success()
+        run: |
+          mkdir -p MotoCore_AA5_EV04_Preparacion
+          cp -r AA5-EV03/motocore-api MotoCore_AA5_EV04_Preparacion/
+          rm -rf MotoCore_AA5_EV04_Preparacion/motocore-api/target
+          cp AA5-EV04/* MotoCore_AA5_EV04_Preparacion/
+          zip -qr MotoCore_AA5_EV04_Preparacion.zip MotoCore_AA5_EV04_Preparacion
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MotoCore-AA5-EV04
+          path: |
+            resultados/
+            MotoCore_AA5_EV04_Preparacion.zip

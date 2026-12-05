@@ -1,0 +1,43 @@
+# MotoCore — ENDPOINT
+Base local: http://localhost:8081
+Content-Type: application/json; Authorization: Bearer <token> para servicios privados.
+Los ejemplos usan identificadores generados durante la ejecución.
+
+GET /api/health — 01 Estado del servidor
+POST /api/auth/register — 02 Registro de usuario
+POST /api/auth/login — 03 Inicio de sesión
+GET /api/profile — 04 Perfil del usuario
+GET /api/motorcycles — 05 Acceso sin token
+POST /api/motorcycles — 06 Crear motocicleta
+GET /api/motorcycles — 07 Listar motocicletas
+GET /api/motorcycles/{{motoId}} — 08 Consultar motocicleta
+PUT /api/motorcycles/{{motoId}} — 09 Actualizar motocicleta
+POST /api/motorcycles/{{motoId}}/maintenance — 10 Mantenimiento: crear
+GET /api/motorcycles/{{motoId}}/maintenance — 11 Mantenimiento: listar
+PUT /api/motorcycles/{{motoId}}/maintenance/{{maintenanceId}} — 12 Mantenimiento: actualizar
+DELETE /api/motorcycles/{{motoId}}/maintenance/{{maintenanceId}} — 13 Mantenimiento: eliminar
+POST /api/motorcycles/{{motoId}}/expenses — 14 Gasto: crear
+GET /api/motorcycles/{{motoId}}/expenses — 15 Gasto: listar
+GET /api/motorcycles/{{motoId}}/expenses/{{expenseId}} — 16 Gasto: consultar
+PUT /api/motorcycles/{{motoId}}/expenses/{{expenseId}} — 17 Gasto: actualizar
+DELETE /api/motorcycles/{{motoId}}/expenses/{{expenseId}} — 18 Gasto: eliminar
+POST /api/motorcycles/{{motoId}}/trips — 19 Viaje: crear
+GET /api/motorcycles/{{motoId}}/trips — 20 Viaje: listar
+GET /api/motorcycles/{{motoId}}/trips/{{tripId}} — 21 Viaje: consultar
+PUT /api/motorcycles/{{motoId}}/trips/{{tripId}} — 22 Viaje: actualizar
+DELETE /api/motorcycles/{{motoId}}/trips/{{tripId}} — 23 Viaje: eliminar
+POST /api/motorcycles/{{motoId}}/reminders — 24 Recordatorio: crear
+GET /api/motorcycles/{{motoId}}/reminders — 25 Recordatorio: listar
+GET /api/motorcycles/{{motoId}}/reminders/{{reminderId}} — 26 Recordatorio: consultar
+PUT /api/motorcycles/{{motoId}}/reminders/{{reminderId}} — 27 Recordatorio: actualizar
+DELETE /api/motorcycles/{{motoId}}/reminders/{{reminderId}} — 28 Recordatorio: eliminar
+POST /api/providers — 29 Proveedor: crear
+GET /api/providers — 30 Proveedor: listar
+GET /api/providers/{{providerId}} — 31 Proveedor: consultar
+PUT /api/providers/{{providerId}} — 32 Proveedor: actualizar
+DELETE /api/providers/{{providerId}} — 33 Proveedor: eliminar
+DELETE /api/motorcycles/{{motoId}} — 34 Eliminar motocicleta
+GET /api/motorcycles/{{motoId}} — 35 Consultar motocicleta eliminada
+POST /api/auth/register — 36 Registro con datos inválidos
+POST /api/auth/register — 37 Registro duplicado
+POST /api/auth/login — 38 Contraseña incorrecta

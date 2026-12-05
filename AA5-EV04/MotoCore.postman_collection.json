@@ -1,0 +1,1107 @@
+{
+  "info": {
+    "name": "MotoCore - AA5-EV04 API del proyecto",
+    "description": "Pruebas de todos los servicios REST. Ejecutar en orden, una iteración. Se generan datos de prueba distintos por ejecución.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "email",
+      "value": ""
+    },
+    {
+      "key": "plate",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "motoId",
+      "value": ""
+    },
+    {
+      "key": "maintenanceId",
+      "value": ""
+    },
+    {
+      "key": "expenseId",
+      "value": ""
+    },
+    {
+      "key": "tripId",
+      "value": ""
+    },
+    {
+      "key": "reminderId",
+      "value": ""
+    },
+    {
+      "key": "providerId",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "01 Estado del servidor",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/health"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data[\"status\"]).to.eql(\"ok\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "02 Registro de usuario",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Motero Demo\",\n  \"email\": \"{{email}}\",\n  \"password\": \"MotoDemo2026\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tag=Date.now().toString(36)+Math.random().toString(36).slice(2,6);",
+              "pm.collectionVariables.set(\"email\",\"rider-\"+tag+\"@example.test\");",
+              "pm.collectionVariables.set(\"plate\",(\"MC\"+tag).slice(-10).toUpperCase());"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.tokenType).to.eql(\"Bearer\"); pm.expect(data.accessToken).to.be.a(\"string\").and.not.empty; pm.collectionVariables.set(\"token\",data.accessToken); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "03 Inicio de sesión",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"MotoDemo2026\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.tokenType).to.eql(\"Bearer\"); pm.expect(data.accessToken).to.be.a(\"string\").and.not.empty; pm.collectionVariables.set(\"token\",data.accessToken); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "04 Perfil del usuario",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/profile"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.email).to.eql(pm.collectionVariables.get(\"email\")); pm.expect(data).not.to.have.property(\"passwordHash\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "05 Acceso sin token",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/motorcycles"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "06 Crear motocicleta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Yamaha\",\n  \"model\": \"FZ\",\n  \"modelYear\": 2022,\n  \"plate\": \"{{plate}}\",\n  \"odometerKm\": 12000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.id).to.be.a(\"number\"); pm.expect(data.brand).to.eql(\"Yamaha\"); pm.collectionVariables.set(\"motoId\",String(data.id)); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "07 Listar motocicletas",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.some(x=>String(x.id)===pm.collectionVariables.get(\"motoId\"))).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "08 Consultar motocicleta",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(String(data.id)).to.eql(pm.collectionVariables.get(\"motoId\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "09 Actualizar motocicleta",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"brand\": \"Yamaha\",\n  \"model\": \"FZ-S\",\n  \"modelYear\": 2022,\n  \"plate\": \"{{plate}}\",\n  \"odometerKm\": 13000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data[\"model\"]).to.eql(\"FZ-S\"); pm.expect(data[\"odometerKm\"]).to.eql(13000); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "10 Mantenimiento: crear",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/maintenance",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"Aceite\",\n  \"description\": \"Cambio preventivo\",\n  \"serviceDate\": \"2026-12-05\",\n  \"odometerKm\": 13000,\n  \"cost\": 85000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.id).to.exist; pm.collectionVariables.set(\"maintenanceId\",String(data.id)); pm.expect(data[\"category\"]).to.eql(\"Aceite\"); pm.expect(data[\"description\"]).to.eql(\"Cambio preventivo\"); pm.expect(data[\"serviceDate\"]).to.eql(\"2026-12-05\"); pm.expect(data[\"odometerKm\"]).to.eql(13000); pm.expect(data[\"cost\"]).to.eql(85000); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "11 Mantenimiento: listar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/maintenance"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.some(x=>String(x.id)===pm.collectionVariables.get(\"maintenanceId\"))).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "12 Mantenimiento: actualizar",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/maintenance/{{maintenanceId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"Aceite y filtro\",\n  \"description\": \"Cambio preventivo\",\n  \"serviceDate\": \"2026-12-05\",\n  \"odometerKm\": 13000,\n  \"cost\": 85000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data[\"category\"]).to.eql(\"Aceite y filtro\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "13 Mantenimiento: eliminar",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/maintenance/{{maintenanceId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "14 Gasto: crear",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/expenses",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"Combustible\",\n  \"description\": \"Tanqueada\",\n  \"expenseDate\": \"2026-12-05\",\n  \"amount\": 45000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.id).to.exist; pm.collectionVariables.set(\"expenseId\",String(data.id)); pm.expect(data[\"category\"]).to.eql(\"Combustible\"); pm.expect(data[\"description\"]).to.eql(\"Tanqueada\"); pm.expect(data[\"expenseDate\"]).to.eql(\"2026-12-05\"); pm.expect(data[\"amount\"]).to.eql(45000); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "15 Gasto: listar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/expenses"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.some(x=>String(x.id)===pm.collectionVariables.get(\"expenseId\"))).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "16 Gasto: consultar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/expenses/{{expenseId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(String(data.id)).to.eql(pm.collectionVariables.get(\"expenseId\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "17 Gasto: actualizar",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/expenses/{{expenseId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"category\": \"Combustible\",\n  \"description\": \"Tanqueada\",\n  \"expenseDate\": \"2026-12-05\",\n  \"amount\": 50000\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data[\"amount\"]).to.eql(50000); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "18 Gasto: eliminar",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/expenses/{{expenseId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "19 Viaje: crear",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/trips",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin\": \"Santa Rosa de Cabal\",\n  \"destination\": \"Pereira\",\n  \"tripDate\": \"2026-12-05\",\n  \"distanceKm\": 20,\n  \"durationMinutes\": 40\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.id).to.exist; pm.collectionVariables.set(\"tripId\",String(data.id)); pm.expect(data[\"origin\"]).to.eql(\"Santa Rosa de Cabal\"); pm.expect(data[\"destination\"]).to.eql(\"Pereira\"); pm.expect(data[\"tripDate\"]).to.eql(\"2026-12-05\"); pm.expect(data[\"distanceKm\"]).to.eql(20); pm.expect(data[\"durationMinutes\"]).to.eql(40); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "20 Viaje: listar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/trips"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.some(x=>String(x.id)===pm.collectionVariables.get(\"tripId\"))).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "21 Viaje: consultar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/trips/{{tripId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(String(data.id)).to.eql(pm.collectionVariables.get(\"tripId\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "22 Viaje: actualizar",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/trips/{{tripId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"origin\": \"Santa Rosa de Cabal\",\n  \"destination\": \"Pereira\",\n  \"tripDate\": \"2026-12-05\",\n  \"distanceKm\": 20,\n  \"durationMinutes\": 45\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data[\"durationMinutes\"]).to.eql(45); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "23 Viaje: eliminar",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/trips/{{tripId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "24 Recordatorio: crear",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/reminders",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Cambio de aceite\",\n  \"dueDate\": \"2027-01-05\",\n  \"dueOdometerKm\": 15000,\n  \"completed\": false\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.id).to.exist; pm.collectionVariables.set(\"reminderId\",String(data.id)); pm.expect(data[\"title\"]).to.eql(\"Cambio de aceite\"); pm.expect(data[\"dueDate\"]).to.eql(\"2027-01-05\"); pm.expect(data[\"dueOdometerKm\"]).to.eql(15000); pm.expect(data[\"completed\"]).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "25 Recordatorio: listar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/reminders"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.some(x=>String(x.id)===pm.collectionVariables.get(\"reminderId\"))).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "26 Recordatorio: consultar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/reminders/{{reminderId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(String(data.id)).to.eql(pm.collectionVariables.get(\"reminderId\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "27 Recordatorio: actualizar",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/reminders/{{reminderId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Cambio de aceite\",\n  \"dueDate\": \"2027-01-05\",\n  \"dueOdometerKm\": 15000,\n  \"completed\": true\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data[\"completed\"]).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "28 Recordatorio: eliminar",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}/reminders/{{reminderId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "29 Proveedor: crear",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/providers",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Taller de prueba\",\n  \"service\": \"Mantenimiento\",\n  \"phone\": \"3000000000\",\n  \"address\": \"Dirección de ejemplo\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 201\", () => pm.response.to.have.status(201));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.id).to.exist; pm.collectionVariables.set(\"providerId\",String(data.id)); pm.expect(data[\"name\"]).to.eql(\"Taller de prueba\"); pm.expect(data[\"service\"]).to.eql(\"Mantenimiento\"); pm.expect(data[\"phone\"]).to.eql(\"3000000000\"); pm.expect(data[\"address\"]).to.eql(\"Dirección de ejemplo\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "30 Proveedor: listar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/providers"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data.some(x=>String(x.id)===pm.collectionVariables.get(\"providerId\"))).to.eql(true); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "31 Proveedor: consultar",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/providers/{{providerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(String(data.id)).to.eql(pm.collectionVariables.get(\"providerId\")); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "32 Proveedor: actualizar",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/providers/{{providerId}}",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Taller de prueba\",\n  \"service\": \"Mecánica general\",\n  \"phone\": \"3000000000\",\n  \"address\": \"Dirección de ejemplo\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Contenido de respuesta correcto\", () => { const data=pm.response.json(); pm.expect(data[\"service\"]).to.eql(\"Mecánica general\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "33 Proveedor: eliminar",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/providers/{{providerId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "34 Eliminar motocicleta",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 204\", () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "35 Consultar motocicleta eliminada",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/motorcycles/{{motoId}}"
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "36 Registro con datos inválidos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"\",\n  \"email\": \"incorrecto\",\n  \"password\": \"123\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "37 Registro duplicado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/register",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"fullName\": \"Motero Demo\",\n  \"email\": \"{{email}}\",\n  \"password\": \"MotoDemo2026\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 409\", () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "38 Contraseña incorrecta",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"{{email}}\",\n  \"password\": \"Incorrecta2026\"\n}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401\", () => pm.response.to.have.status(401));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
