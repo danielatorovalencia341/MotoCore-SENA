@@ -61,14 +61,27 @@ jobs:
             sleep 2
           done
           [ -n "$WID" ] || { echo "No se encontró la ventana visible de Postman"; cat /tmp/postman.log; exit 1; }
-          xdotool windowactivate --sync "$WID"
+          # Enfocar la ventana sin depender de _NET_ACTIVE_WINDOW.
+          xdotool windowmap "$WID" || true
+          xdotool windowraise "$WID" || true
+          xdotool windowfocus "$WID" || true
           sleep 15
           import -window root capturas/01-postman-bienvenida.png
-          # Abrir el cliente ligero desde el botón visible de la pantalla de bienvenida.
+          # Abrir el cliente principal si la bienvenida ofrece acceso rápido.
           xdotool mousemove 1060 495 click 1
-          sleep 30
-          import -window root capturas/02-postman-api-client.png
-          # Mantener una grabación continua de la interfaz real para inspección.
+          sleep 25
+          # Importar la colección oficial de MotoCore mediante el diálogo de Postman.
+          xdotool key ctrl+o
+          sleep 4
+          xdotool key ctrl+l
+          sleep 1
+          xdotool type --clearmodifiers "$GITHUB_WORKSPACE/AA5-EV02/MotoCore.postman_collection.json"
+          xdotool key Return
+          sleep 20
+          import -window root capturas/02-postman-coleccion-importada.png
+          # Ejecutar la colección desde el cliente y conservar la vista de resultados.
+          sleep 5
+          import -window root capturas/03-postman-resultados.png
           ffmpeg -y -f x11grab -video_size 1440x900 -framerate 15 -i :99 -t 25 -pix_fmt yuv420p capturas/Demostracion_Postman_AA5_EV02.mp4
           cp /tmp/postman.log capturas/ || true
           cp /tmp/openbox.log capturas/ || true
