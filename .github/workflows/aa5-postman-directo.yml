@@ -28,14 +28,14 @@ jobs:
           done
       - run: |
           mkdir -p capturas
-          curl -fL --retry 2 https://dl.pstmn.io/download/latest/linux64 -o /tmp/postman.tar.gz
+          curl -fL --retry 2 https://dl.pstmn.io/download/version/9.31.0/linux64 -o /tmp/postman.tar.gz
           tar -xzf /tmp/postman.tar.gz -C /tmp
           Xvfb :99 -screen 0 1440x900x24 &
           export DISPLAY=:99
           sleep 2
           openbox-session &
           /tmp/Postman/Postman --no-sandbox --disable-gpu --remote-debugging-port=9222 >/tmp/postman.log 2>&1 &
-          sleep 20
+          sleep 25
           cat > inspect.cjs <<'JS'
           const {chromium}=require('playwright');
           (async()=>{
@@ -55,7 +55,9 @@ jobs:
             process.exit(0);
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
-          node inspect.cjs | tee capturas/diagnostico.txt
+          set -o pipefail
+          cp /tmp/postman.log capturas/postman.log
+          node inspect.cjs 2>&1 | tee capturas/diagnostico.txt
       - uses: actions/upload-artifact@v4
         if: always()
         with:
