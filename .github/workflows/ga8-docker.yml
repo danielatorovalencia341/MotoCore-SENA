@@ -1,0 +1,21 @@
+name: GA8 - Verificar imagen de despliegue
+on:
+  push:
+    paths:
+      - 'GA8/AA1-EV01/Dockerfile'
+      - 'GA8/AA1-EV01/.dockerignore'
+      - '.github/workflows/ga8-docker.yml'
+  workflow_dispatch:
+jobs:
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t motocore-demo GA8/AA1-EV01
+      - name: Probar contenedor
+        run: |
+          docker run -d --name motocore-test -p 10000:10000 -e JWT_SECRET="$(openssl rand -base64 32)" motocore-demo
+          trap 'docker logs motocore-test; docker rm -f motocore-test' EXIT
+          for i in $(seq 1 60); do if curl -fsS http://localhost:10000/api/health; then break; fi; sleep 1; done
+          curl -fsS http://localhost:10000/api/health
+          curl -fsS http://localhost:10000/ | grep 'MotoCore'

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: motocore-sena
+    runtime: docker
+    plan: free
+    rootDir: GA8/AA1-EV01
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
