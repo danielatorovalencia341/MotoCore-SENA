@@ -1,0 +1,21 @@
+{
+  "name": "motocore-integrado",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "test": "node --test src/*.test.js",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  },
+  "devDependencies": {
+    "vite": "6.1.0",
+    "@vitejs/plugin-react": "4.3.4",
+    "@playwright/test": "1.51.1"
+  }
+}

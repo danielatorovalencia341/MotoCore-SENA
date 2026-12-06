@@ -1,0 +1,64 @@
+name: GA8 AA1 EV01 - Integracion web
+on:
+  push:
+    paths:
+      - 'GA8/AA1-EV01/**'
+      - '.github/workflows/ga8-aa1-ev01.yml'
+  workflow_dispatch:
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Pruebas y compilacion frontend
+        working-directory: GA8/AA1-EV01/frontend
+        run: |
+          npm install
+          npm test | tee unit-tests.txt
+          npm run build
+          npx playwright install --with-deps chromium
+      - name: Compilar JAR integrado
+        run: |
+          mkdir -p GA8/AA1-EV01/backend/src/main/resources/static
+          cp -r GA8/AA1-EV01/frontend/dist/* GA8/AA1-EV01/backend/src/main/resources/static/
+          mvn -B -f GA8/AA1-EV01/backend/pom.xml verify
+      - name: Pruebas navegador real
+        working-directory: GA8/AA1-EV01/frontend
+        run: |
+          export PORT=8081 JWT_SECRET="$(openssl rand -base64 32)"
+          java -jar ../backend/target/motocore-api-1.0.0.jar > servidor.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in $(seq 1 60); do curl -fs http://localhost:8081/api/health && break; sleep 1; done
+          npm run test:e2e
+      - name: Preparar entrega
+        if: success()
+        run: |
+          mkdir -p entrega/compilados entrega/pruebas
+          cp -r GA8/AA1-EV01/backend entrega/
+          cp -r GA8/AA1-EV01/frontend entrega/
+          rm -rf entrega/backend/target entrega/frontend/node_modules entrega/frontend/test-results entrega/frontend/playwright-report entrega/frontend/evidence
+          cp GA8/AA1-EV01/backend/target/motocore-api-1.0.0.jar entrega/compilados/
+          cp -r GA8/AA1-EV01/frontend/dist entrega/compilados/web
+          cp -r GA8/AA1-EV01/frontend/evidence entrega/pruebas/
+          cp GA8/AA1-EV01/frontend/unit-tests.txt entrega/pruebas/
+          cp GA8/AA1-EV01/backend/target/surefire-reports/*.txt entrega/pruebas/
+          cp GA8/AA1-EV01/*.bat GA8/AA1-EV01/README.md entrega/
+          zip -qr MotoCore_GA8_AA1_EV01.zip entrega
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MotoCore-GA8-AA1-EV01
+          path: |
+            MotoCore_GA8_AA1_EV01.zip
+            GA8/AA1-EV01/frontend/evidence/
+            GA8/AA1-EV01/frontend/playwright-report/
+            GA8/AA1-EV01/frontend/servidor.log
+            GA8/AA1-EV01/frontend/unit-tests.txt
+            GA8/AA1-EV01/backend/target/surefire-reports/*.txt

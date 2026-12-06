@@ -1,0 +1,1 @@
+import {defineConfig} from "@playwright/test";export default defineConfig({testDir:"./e2e",use:{baseURL:"http://localhost:8081",viewport:{width:1366,height:900}},workers:1,reporter:[["list"],["html",{open:"never"}]]});
