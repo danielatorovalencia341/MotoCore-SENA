@@ -1,0 +1,2 @@
+# HolaAndroid — GA8-220501096-AA2-EV01
+Aplicación nativa de una actividad Java con layout XML; adaptada del proyecto aportado. Abrir la carpeta en Android Studio, configurar JDK 17 y SDK 36, sincronizar Gradle y ejecutar en un dispositivo Android API 26 o superior. Gradle 8.13 y AGP 8.13.2. La actividad no requiere permisos de red ni almacenamiento. El APK debug es para demostración académica. CI compila y prueba en emulador Android.

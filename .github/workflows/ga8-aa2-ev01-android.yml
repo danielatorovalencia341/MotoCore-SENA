@@ -1,0 +1,58 @@
+name: GA8 AA2 EV01 - Hola Android
+on:
+  push:
+    paths:
+      - 'GA8/AA2-EV01/**'
+      - '.github/workflows/ga8-aa2-ev01-android.yml'
+  workflow_dispatch:
+jobs:
+  android:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Compilar APK
+        working-directory: GA8/AA2-EV01/HolaAndroid
+        run: |
+          set -o pipefail
+          mkdir -p evidencia
+          java -version 2>&1 | tee evidencia/java.txt
+          gradle --version | tee evidencia/gradle.txt
+          sdkmanager --install 'platforms;android-36'
+          gradle --no-daemon assembleDebug | tee evidencia/compilacion.txt
+          cp app/build/outputs/apk/debug/app-debug.apk evidencia/HolaAndroid.apk
+          sha256sum evidencia/HolaAndroid.apk > evidencia/sha256.txt
+      - name: Habilitar KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Ejecutar en emulador real
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 30
+          arch: x86_64
+          target: default
+          profile: pixel_2
+          disable-animations: true
+          script: |
+            cd GA8/AA2-EV01/HolaAndroid
+            adb install -r evidencia/HolaAndroid.apk | tee evidencia/instalacion.txt
+            adb shell am start -W -n com.motocore.hello/.MainActivity | tee evidencia/actividad.txt
+            sleep 3
+            adb shell uiautomator dump /sdcard/window.xml
+            adb pull /sdcard/window.xml evidencia/interfaz.xml
+            grep -F '¡Hola, Android!' evidencia/interfaz.xml
+            adb exec-out screencap -p > evidencia/ejecucion.png
+            adb shell getprop ro.build.version.sdk > evidencia/api-emulador.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: HolaAndroid-GA8-AA2-EV01
+          path: GA8/AA2-EV01/HolaAndroid/evidencia/
