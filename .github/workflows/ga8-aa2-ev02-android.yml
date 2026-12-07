@@ -43,8 +43,7 @@ jobs:
           profile: pixel_2
           disable-animations: true
           script: |
-            cd GA8/AA2-EV02/MotoCore_Android
-            ./gradlew --no-daemon :app:connectedDebugAndroidTest -PmotocoreApiBaseUrl=http://127.0.0.1:18888/api
+            cd GA8/AA2-EV02/MotoCore_Android && ./gradlew --no-daemon :app:connectedDebugAndroidTest -PmotocoreApiBaseUrl=http://127.0.0.1:18888/api
       - uses: actions/upload-artifact@v4
         if: always()
         with:
