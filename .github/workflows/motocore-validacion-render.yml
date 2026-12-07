@@ -1,0 +1,26 @@
+name: MotoCore - paquete fuente y validacion Render
+on:
+  push:
+    branches: [ga8-aa2-ev02-ampliacion]
+    paths: ['.github/workflows/motocore-validacion-render.yml','GA8/AA2-EV02/verificar_render.py']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  consolidar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Exportar fuente exacta validada
+        run: |
+          mkdir -p evidencia
+          git archive --format=zip --output=evidencia/Codigo_fuente_MotoCore_1.1.zip 997ef1d0e85607070aef4f801db4c02d7557b4b4:GA8/AA2-EV02/MotoCore_Android
+          sha256sum evidencia/Codigo_fuente_MotoCore_1.1.zip > evidencia/fuente_sha256.txt
+      - name: Pruebas API real con datos aislados
+        run: python3 GA8/AA2-EV02/verificar_render.py
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: MotoCore-fuente-y-Render
+          path: evidencia/
