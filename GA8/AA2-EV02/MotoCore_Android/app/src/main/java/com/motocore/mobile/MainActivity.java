@@ -62,6 +62,7 @@ public class MainActivity extends android.app.Activity {
         api = new MotoCoreApiClient(BuildConfig.API_BASE_URL);
         bindViews();
         bindActions();
+        new ExtraModules(this, api, executor, () -> token, () -> selectedMotorcycle, this::loadMotorcycles).attach(garagePanel);
 
         var preferences = getSharedPreferences(PREFERENCES, MODE_PRIVATE);
         token = preferences.getString(TOKEN_KEY, "");

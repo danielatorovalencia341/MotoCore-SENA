@@ -120,6 +120,30 @@ public class MotoCoreApiClient {
         send("/motorcycles/" + motorcycleId + "/maintenance", token, "POST", body);
     }
 
+    public JSONArray listModule(String token, ModuleSpec module, long motorcycleId) throws IOException {
+        return getArray(module.path(motorcycleId), token);
+    }
+
+    public void createModule(String token, ModuleSpec module, long motorcycleId, JSONObject body) throws IOException {
+        send(module.path(motorcycleId), token, "POST", body);
+    }
+
+    public void updateModule(String token, ModuleSpec module, long motorcycleId, String id, JSONObject body) throws IOException {
+        send(module.path(motorcycleId, id), token, "PUT", body);
+    }
+
+    public void deleteModule(String token, ModuleSpec module, long motorcycleId, String id) throws IOException {
+        send(module.path(motorcycleId, id), token, "DELETE", null);
+    }
+
+    public JSONObject profile(String token) throws IOException {
+        try {
+            return new JSONObject(send("/profile", token, "GET", null));
+        } catch (JSONException e) {
+            throw new IOException("Perfil con formato inesperado.", e);
+        }
+    }
+
     private String authRequest(String path, JSONObject body) throws IOException {
         try {
             return new JSONObject(send(path, null, "POST", body)).getString("accessToken");
