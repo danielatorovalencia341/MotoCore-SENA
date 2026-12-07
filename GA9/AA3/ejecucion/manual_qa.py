@@ -17,6 +17,7 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--adb", default="adb")
 parser.add_argument("--results", required=True, type=pathlib.Path)
 parser.add_argument("--serial", default="emulator-5554")
+parser.add_argument("--solo-formularios", action="store_true")
 args = parser.parse_args()
 PACKAGE = "com.motocore.mobile"
 BASE = "https://motocore-sena.onrender.com/api"
@@ -273,25 +274,25 @@ def resource(cid, name, initial, original, edit, final, assert_initial=(), asser
     finish(cid, "Aprobado", "Alta, consulta, edición, persistencia al reabrir y eliminación observadas.")
 
 
+def request(method, path, token=None, body=None):
+    headers = {"Accept": "application/json"}
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    if body is not None:
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(BASE + path, method=method, headers=headers,
+                                 data=json.dumps(body).encode() if body is not None else None)
+    try:
+        with urllib.request.urlopen(req, timeout=15) as response:
+            raw = response.read()
+            return response.status, json.loads(raw) if raw else None
+    except urllib.error.HTTPError as error:
+        return error.code, None
+
+
 def cleanup_qa():
     if not account_created:
         return
-
-    def request(method, path, token=None, body=None):
-        headers = {"Accept": "application/json"}
-        if token:
-            headers["Authorization"] = f"Bearer {token}"
-        if body is not None:
-            headers["Content-Type"] = "application/json"
-        req = urllib.request.Request(BASE + path, method=method, headers=headers,
-                                     data=json.dumps(body).encode() if body is not None else None)
-        try:
-            with urllib.request.urlopen(req, timeout=15) as response:
-                raw = response.read()
-                return response.status, json.loads(raw) if raw else None
-        except urllib.error.HTTPError as error:
-            return error.code, None
-
     try:
         status, data = request("POST", "/auth/login", body={"email": email, "password": password})
         if status != 200 or not data or not data.get("accessToken"):
@@ -302,6 +303,10 @@ def cleanup_qa():
             status, rows = request("GET", path, token)
             cleanup.append({"accion": f"Consulta QA {path}", "http": status, "cantidad": len(rows or [])})
             for row in rows or []:
+                if path == "/motorcycles" and row.get("plate") != plate:
+                    continue
+                if path == "/providers" and row.get("name") not in ("Taller QA", "Taller actualizado"):
+                    continue
                 item = f"{path}/{row['id']}"
                 for kind in child or ():
                     collection = f"{item}/{kind}"
@@ -352,6 +357,26 @@ def contrast():
 
 
 try:
+    if args.solo_formularios:
+        start_case("M010")
+        code, data = request("POST", "/auth/register", body={
+            "fullName": "MotoCore QA GA9", "email": email, "password": password,
+        })
+        account_created = code == 201
+        if not account_created or not data or not data.get("accessToken"):
+            raise AssertionError(f"Preparación de la cuenta QA: HTTP {code}")
+        code, _ = request("POST", "/motorcycles", data["accessToken"], {
+            "brand": "Yamaha", "model": "FZ QA", "modelYear": 2026,
+            "plate": plate, "odometerKm": 12500,
+        })
+        if code != 201:
+            raise AssertionError(f"Preparación de la motocicleta QA: HTTP {code}")
+        reopen()
+        login(password)
+        find(by_snippet("Yamaha FZ QA"), "motocicleta sintética en el APK HTTPS", scans=9)
+        contrast()
+        raise SystemExit(0)
+
     reopen()
     start_case("M001")
     control("switchAuthButton")
@@ -453,7 +478,9 @@ try:
         raise AssertionError("El garaje se restauró después de cerrar sesión")
     step("M008", "Sesión anterior ausente al reabrir", "02-cierre")
     finish("M008", "Aprobado", "Perfil propio y desaparición de la sesión tras cierre y reapertura.")
-except (AssertionError, RuntimeError, ET.ParseError, subprocess.TimeoutExpired) as error:
+except (AssertionError, RuntimeError, ET.ParseError, subprocess.TimeoutExpired, urllib.error.URLError) as error:
+    if isinstance(error, subprocess.TimeoutExpired):
+        error = RuntimeError("ADB excedió el tiempo de espera")
     pending = [key for key, value in results.items() if "resultado" not in value]
     for cid in pending:
         record_failure(cid, error)
