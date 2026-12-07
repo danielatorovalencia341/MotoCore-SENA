@@ -1,8 +1,8 @@
 package com.motocore.mobile;
 
 import android.content.Context;
-import android.graphics.Bitmap;
-import java.io.FileOutputStream;
+import android.os.ParcelFileDescriptor;
+import java.io.InputStream;
 import android.os.SystemClock;
 import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario;
@@ -68,12 +68,10 @@ public class MotoCoreUiTest {
         onView(withId(R.id.formStatusMessage)).inRoot(isDialog())
             .check(matches(withText(message)))
             .check(matches(isDisplayed()));
-        Bitmap frame = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
-        assertNotNull("Android debe entregar una captura de la ventana real.", frame);
-        try (FileOutputStream output = context.openFileOutput(screenshot, Context.MODE_PRIVATE)) {
-            assertTrue(frame.compress(Bitmap.CompressFormat.PNG, 100, output));
-        } finally {
-            frame.recycle();
+        var automation = InstrumentationRegistry.getInstrumentation().getUiAutomation();
+        try (InputStream command = new ParcelFileDescriptor.AutoCloseInputStream(
+                automation.executeShellCommand("screencap -p /sdcard/Download/" + screenshot))) {
+            assertEquals("La captura no debe producir un error de shell.", 0, command.readAllBytes().length);
         }
     }
     @Test public void registroVacioNoEnviaPeticion() {

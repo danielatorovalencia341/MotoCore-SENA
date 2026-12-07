@@ -6,8 +6,9 @@ set +e
 result=${PIPESTATUS[0]}
 set -e
 for file in I003-M010-formulario-corregido.png I004-M010-formulario-corregido.png; do
-  if ! adb exec-out run-as com.motocore.mobile cat "files/$file" > "evidencia-regresion/$file"; then
+  if ! adb pull "/sdcard/Download/$file" "evidencia-regresion/$file" || ! file "evidencia-regresion/$file" | grep -q "PNG image"; then
     rm -f "evidencia-regresion/$file"
+    result=1
   fi
 done
 exit "$result"
