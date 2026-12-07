@@ -1,0 +1,51 @@
+<resources>
+    <string name="app_name">MotoCore</string>
+    <string name="brand_wordmark" translatable="false">MOTOCORE</string>
+    <string name="tagline">CADA KILÓMETRO CUENTA</string>
+    <string name="auth_headline">Tu moto. Tu camino. Tu control.</string>
+    <string name="auth_subtitle">Inicia sesión para cuidar tu máquina y organizar la ruta.</string>
+    <string name="full_name">Nombre completo</string>
+    <string name="email">Correo electrónico</string>
+    <string name="password">Contraseña</string>
+    <string name="login">Entrar a mi garaje</string>
+    <string name="register">Crear cuenta</string>
+    <string name="switch_to_register">¿No tienes cuenta? Regístrate</string>
+    <string name="switch_to_login">¿Ya tienes cuenta? Inicia sesión</string>
+    <string name="logout">Salir</string>
+    <string name="garage_section">TU GARAJE, BAJO CONTROL</string>
+    <string name="motorcycles">Mis motocicletas</string>
+    <string name="add_motorcycle">Agregar motocicleta</string>
+    <string name="history_section">HISTORIAL DEL VEHÍCULO</string>
+    <string name="maintenance_title">Mantenimientos</string>
+    <string name="add_maintenance">Registrar servicio</string>
+    <string name="motorcycle_name">%1$s %2$s</string>
+    <string name="select">Ver</string>
+    <string name="selected">Seleccionada</string>
+    <string name="motorcycle_details">%1$d · %2$s · %3$d km</string>
+    <string name="maintenance_details">%1$s · %2$d km · %3$s\n%4$s</string>
+    <string name="empty_motorcycles">Todavía no tienes motocicletas. Agrega la primera.</string>
+    <string name="select_motorcycle">Selecciona una motocicleta para ver su historial.</string>
+    <string name="empty_maintenance">Aún no hay servicios registrados para esta moto.</string>
+    <string name="add_motorcycle_title">Agregar motocicleta</string>
+    <string name="add_maintenance_title">Registrar servicio</string>
+    <string name="save">Guardar</string>
+    <string name="cancel">Cancelar</string>
+    <string name="brand">Marca</string>
+    <string name="model">Modelo</string>
+    <string name="year">Año</string>
+    <string name="plate">Placa</string>
+    <string name="odometer">Kilometraje actual</string>
+    <string name="odometer_short">Kilometraje</string>
+    <string name="maintenance_category">Tipo de mantenimiento</string>
+    <string name="description">Descripción</string>
+    <string name="cost_cop">Costo (COP)</string>
+    <string name="default_odometer" translatable="false">0</string>
+    <string name="required_fields">Completa los campos requeridos.</string>
+    <string name="brand_model_required">La marca y el modelo son obligatorios.</string>
+    <string name="invalid_motorcycle">Revisa el año, la placa y el kilometraje ingresados.</string>
+    <string name="invalid_motorcycle_numbers">El año y el kilometraje deben ser números válidos.</string>
+    <string name="invalid_maintenance">Completa los datos del servicio con valores válidos.</string>
+    <string name="invalid_maintenance_numbers">El kilometraje y el costo deben ser números válidos.</string>
+    <string name="motorcycle_required">Primero agrega o selecciona una motocicleta.</string>
+    <string name="request_failed">No se pudo completar la solicitud.</string>
+</resources>

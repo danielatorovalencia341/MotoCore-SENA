@@ -1,0 +1,35 @@
+<resources>
+    <color name="background">#111715</color>
+    <color name="surface">#19211E</color>
+    <color name="surface_raised">#202A26</color>
+    <color name="accent">#B7F36A</color>
+    <color name="text_primary">#E8EEE9</color>
+    <color name="text_muted">#9AA8A0</color>
+
+    <style name="AppTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@color/background</item>
+        <item name="android:navigationBarColor">@color/background</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/background</item>
+        <item name="android:colorButtonNormal">@color/surface_raised</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_muted</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:textColorHint">@color/text_muted</item>
+    </style>
+
+    <style name="PrimaryButton">
+        <item name="android:backgroundTint">@color/accent</item>
+        <item name="android:textColor">#182013</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">48dp</item>
+    </style>
+
+    <style name="SecondaryButton">
+        <item name="android:backgroundTint">@color/surface_raised</item>
+        <item name="android:textColor">@color/text_primary</item>
+        <item name="android:minHeight">44dp</item>
+    </style>
+</resources>

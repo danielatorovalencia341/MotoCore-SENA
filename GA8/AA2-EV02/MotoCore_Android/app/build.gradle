@@ -1,0 +1,46 @@
+plugins {
+    id "com.android.application"
+}
+
+def apiBaseUrl = providers.gradleProperty("motocoreApiBaseUrl")
+        .getOrElse("http://10.0.2.2:8080/api")
+
+android {
+    namespace "com.motocore.mobile"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "com.motocore.mobile"
+        minSdk 26
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+        buildConfigField "String", "API_BASE_URL", "\"${apiBaseUrl}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildTypes {
+        debug {
+            manifestPlaceholders["usesCleartextTraffic"] = "true"
+        }
+        release {
+            manifestPlaceholders["usesCleartextTraffic"] = "false"
+            minifyEnabled false
+        }
+    }
+}
+
+// Dependencias exclusivamente para pruebas JVM; no cambian el APK de la aplicación.
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+}

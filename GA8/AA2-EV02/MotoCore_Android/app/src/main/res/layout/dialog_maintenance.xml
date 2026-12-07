@@ -1,0 +1,44 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:padding="18dp">
+
+    <EditText
+        android:id="@+id/categoryInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:autofillHints="none"
+        android:hint="@string/maintenance_category"
+        android:inputType="textCapSentences"
+        android:maxLength="60" />
+
+    <EditText
+        android:id="@+id/descriptionInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:autofillHints="none"
+        android:hint="@string/description"
+        android:inputType="textCapSentences|textMultiLine"
+        android:maxLength="500"
+        android:minLines="2" />
+
+    <EditText
+        android:id="@+id/odometerInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:autofillHints="none"
+        android:hint="@string/odometer_short"
+        android:inputType="number" />
+
+    <EditText
+        android:id="@+id/costInput"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:autofillHints="none"
+        android:hint="@string/cost_cop"
+        android:inputType="numberDecimal" />
+</LinearLayout>
