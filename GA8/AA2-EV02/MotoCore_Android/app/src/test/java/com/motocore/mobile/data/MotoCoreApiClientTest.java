@@ -106,6 +106,12 @@ public class MotoCoreApiClientTest {
         assertEquals("Datos incorrectos", e.getMessage());
     }
     @Test public void respuestaSinFormatoJson() throws Exception {
-        reply(200, "no es JSON"); assertThrows(IOException.class, () -> api.listMaintenance("token-prueba", 7));
+        reply(200, "no es JSON");
+        assertThrows(IOException.class, () -> api.listMotorcycles("token-prueba"));
+        assertEquals("GET", request().getMethod());
+        assertEquals("/api/motorcycles", request().getPath());
+
+        reply(200, "no es JSON");
+        assertThrows(IOException.class, () -> api.listMaintenance("token-prueba", 7));
     }
 }
