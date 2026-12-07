@@ -1,6 +1,8 @@
 package com.motocore.mobile;
 
 import android.content.Context;
+import android.graphics.Bitmap;
+import java.io.FileOutputStream;
 import android.os.SystemClock;
 import android.widget.TextView;
 import androidx.test.core.app.ActivityScenario;
@@ -62,6 +64,18 @@ public class MotoCoreUiTest {
         scenario.onActivity(a->assertEquals(a.getString(message),((TextView)a.findViewById(R.id.garageStatusMessage)).getText().toString()));
         assertEquals(2,server.getRequestCount());
     }
+    private void checkDialogError(int message, String screenshot) throws Exception {
+        onView(withId(R.id.formStatusMessage)).inRoot(isDialog())
+            .check(matches(withText(message)))
+            .check(matches(isDisplayed()));
+        Bitmap frame = InstrumentationRegistry.getInstrumentation().getUiAutomation().takeScreenshot();
+        assertNotNull("Android debe entregar una captura de la ventana real.", frame);
+        try (FileOutputStream output = context.openFileOutput(screenshot, Context.MODE_PRIVATE)) {
+            assertTrue(frame.compress(Bitmap.CompressFormat.PNG, 100, output));
+        } finally {
+            frame.recycle();
+        }
+    }
     @Test public void registroVacioNoEnviaPeticion() {
         launch(); onView(withId(R.id.switchAuthButton)).perform(scrollTo(),click());
         onView(withId(R.id.authButton)).perform(scrollTo(),click());
@@ -78,21 +92,23 @@ public class MotoCoreUiTest {
         onView(withId(R.id.authPanel)).check(matches(isDisplayed()));
         assertEquals(2,server.getRequestCount());
     }
-    @Test public void placaInvalidaNoEnviaPeticion() {
+    @Test public void placaInvalidaNoEnviaPeticion() throws Exception {
         seedGarage();onView(withId(R.id.addMotorcycleButton)).perform(scrollTo(),click());
         onView(withId(R.id.brandInput)).inRoot(isDialog()).perform(replaceText("Yamaha"));
         onView(withId(R.id.modelInput)).inRoot(isDialog()).perform(replaceText("FZ"));
         onView(withId(R.id.plateInput)).inRoot(isDialog()).perform(replaceText("X"),closeSoftKeyboard());
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
         checkGarageError(R.string.invalid_motorcycle);
+        checkDialogError(R.string.invalid_motorcycle, "I003-M010-formulario-corregido.png");
     }
-    @Test public void mantenimientoSinCostoNoEnviaPeticion() {
+    @Test public void mantenimientoSinCostoNoEnviaPeticion() throws Exception {
         seedGarage();onView(withId(R.id.addMaintenanceButton)).perform(scrollTo(),click());
         onView(withId(R.id.categoryInput)).inRoot(isDialog()).perform(replaceText("Aceite"));
         onView(withId(R.id.descriptionInput)).inRoot(isDialog()).perform(replaceText("Preventivo"));
         onView(withId(R.id.costInput)).inRoot(isDialog()).perform(replaceText(""),closeSoftKeyboard());
         onView(withId(android.R.id.button1)).inRoot(isDialog()).perform(click());
         checkGarageError(R.string.invalid_maintenance_numbers);
+        checkDialogError(R.string.invalid_maintenance_numbers, "I004-M010-formulario-corregido.png");
     }
     @Test public void gastosConsultaModulo() {
         seedGarage();reply("[]");

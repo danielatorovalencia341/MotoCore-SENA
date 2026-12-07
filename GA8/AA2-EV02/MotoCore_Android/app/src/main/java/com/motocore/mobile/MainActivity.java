@@ -269,7 +269,8 @@ public class MainActivity extends android.app.Activity {
     }
 
     private void showMotorcycleDialog() {
-        View form = LayoutInflater.from(this).inflate(R.layout.dialog_motorcycle, null);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.MotoCoreFormDialog);
+        View form = LayoutInflater.from(builder.getContext()).inflate(R.layout.dialog_motorcycle, null);
         EditText brandInput = form.findViewById(R.id.brandInput);
         EditText modelInput = form.findViewById(R.id.modelInput);
         EditText yearInput = form.findViewById(R.id.yearInput);
@@ -277,7 +278,7 @@ public class MainActivity extends android.app.Activity {
         EditText odometerInput = form.findViewById(R.id.odometerInput);
         yearInput.setText(String.valueOf(LocalDate.now().getYear()));
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = builder
                 .setTitle(R.string.add_motorcycle_title)
                 .setView(form)
                 .setNegativeButton(R.string.cancel, null)
@@ -292,12 +293,12 @@ public class MainActivity extends android.app.Activity {
                         int year = Integer.parseInt(yearInput.getText().toString().trim());
                         int odometer = Integer.parseInt(odometerInput.getText().toString().trim());
                         if (isBlank(brand) || isBlank(model)) {
-                            showError(getString(R.string.brand_model_required));
+                            showFormError(form, R.string.brand_model_required);
                             return;
                         }
                         if (year < 1950 || year > 2100 || odometer < 0
                                 || !plate.matches("[A-Z0-9-]{4,12}")) {
-                            showError(getString(R.string.invalid_motorcycle));
+                            showFormError(form, R.string.invalid_motorcycle);
                             return;
                         }
                         runApi(() -> {
@@ -309,7 +310,7 @@ public class MainActivity extends android.app.Activity {
                             loadMotorcycles();
                         });
                     } catch (NumberFormatException exception) {
-                        showError(getString(R.string.invalid_motorcycle_numbers));
+                        showFormError(form, R.string.invalid_motorcycle_numbers);
                     }
                 }));
         dialog.show();
@@ -321,14 +322,15 @@ public class MainActivity extends android.app.Activity {
             return;
         }
         long motorcycleId = selectedMotorcycle.id();
-        View form = LayoutInflater.from(this).inflate(R.layout.dialog_maintenance, null);
+        AlertDialog.Builder builder = new AlertDialog.Builder(this, R.style.MotoCoreFormDialog);
+        View form = LayoutInflater.from(builder.getContext()).inflate(R.layout.dialog_maintenance, null);
         EditText categoryInput = form.findViewById(R.id.categoryInput);
         EditText descriptionInput = form.findViewById(R.id.descriptionInput);
         EditText odometerInput = form.findViewById(R.id.odometerInput);
         EditText costInput = form.findViewById(R.id.costInput);
         odometerInput.setText(String.valueOf(selectedMotorcycle.odometerKm()));
 
-        AlertDialog dialog = new AlertDialog.Builder(this)
+        AlertDialog dialog = builder
                 .setTitle(R.string.add_maintenance_title)
                 .setView(form)
                 .setNegativeButton(R.string.cancel, null)
@@ -343,7 +345,7 @@ public class MainActivity extends android.app.Activity {
                         double cost = Double.parseDouble(costInput.getText().toString().trim());
                         if (isBlank(category) || isBlank(description)
                                 || odometer < 0 || !Double.isFinite(cost) || cost < 0) {
-                            showError(getString(R.string.invalid_maintenance));
+                            showFormError(form, R.string.invalid_maintenance);
                             return;
                         }
                         runApi(() -> {
@@ -362,10 +364,19 @@ public class MainActivity extends android.app.Activity {
                             loadMaintenance();
                         });
                     } catch (NumberFormatException exception) {
-                        showError(getString(R.string.invalid_maintenance_numbers));
+                        showFormError(form, R.string.invalid_maintenance_numbers);
                     }
                 }));
         dialog.show();
+    }
+
+    private void showFormError(View form, int messageId) {
+        String message = getString(messageId);
+        TextView feedback = form.findViewById(R.id.formStatusMessage);
+        feedback.setText(message);
+        feedback.setVisibility(View.VISIBLE);
+        form.post(() -> ((android.widget.ScrollView) form).smoothScrollTo(0, 0));
+        showError(message);
     }
 
     private TextView messageView(String message) {

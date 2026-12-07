@@ -20,6 +20,13 @@
         <item name="android:textColorHint">@color/text_muted</item>
     </style>
 
+    <style name="MotoCoreFormDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorHint">#BBCAC0</item>
+    </style>
+
     <style name="PrimaryButton">
         <item name="android:backgroundTint">@color/accent</item>
         <item name="android:textColor">#182013</item>
