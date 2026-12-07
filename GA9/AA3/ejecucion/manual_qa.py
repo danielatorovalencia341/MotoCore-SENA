@@ -17,7 +17,6 @@ parser = argparse.ArgumentParser()
 parser.add_argument("--adb", default="adb")
 parser.add_argument("--results", required=True, type=pathlib.Path)
 parser.add_argument("--serial", default="emulator-5554")
-parser.add_argument("--contrast-only", action="store_true")
 args = parser.parse_args()
 PACKAGE = "com.motocore.mobile"
 BASE = "https://motocore-sena.onrender.com/api"
@@ -41,7 +40,10 @@ def stamp():
 def adb(*parts, binary=False):
     proc = subprocess.run([args.adb, "-s", args.serial, *parts], capture_output=True, timeout=55)
     if proc.returncode:
-        raise RuntimeError(f"ADB falló al ejecutar {parts[0]}")
+        safe = " ".join(parts[:2])
+        if parts[:2] == ("shell", "uiautomator"):
+            safe += " / " + (proc.stdout + proc.stderr).decode("utf-8", "replace").strip()[:240]
+        raise RuntimeError(f"ADB falló al ejecutar {safe}: código {proc.returncode}")
     return proc.stdout if binary else proc.stdout.decode("utf-8", "replace")
 
 
@@ -52,10 +54,19 @@ def gesture(*parts):
 
 def dump():
     global last_dump
-    adb("shell", "uiautomator", "dump", "/sdcard/motocore-qa-window.xml")
-    xml = adb("shell", "cat", "/sdcard/motocore-qa-window.xml")
-    last_dump = list(ET.fromstring(xml).iter("node"))
-    return last_dump
+    path = "/data/local/tmp/motocore-qa-window.xml"
+    for _ in range(5):
+        try:
+            adb("shell", "rm", "-f", path)
+            adb("shell", "uiautomator", "dump", "--compressed", path)
+            xml = adb("shell", "cat", path)
+            last_dump = list(ET.fromstring(xml).iter("node"))
+            if last_dump:
+                return last_dump
+        except (RuntimeError, ET.ParseError) as error:
+            last_error = error
+        time.sleep(1.2)
+    raise RuntimeError(f"No se pudo leer la jerarquía de Android: {last_error}")
 
 
 def center(node):
@@ -104,14 +115,14 @@ def control(label):
 
 def keyboard_close():
     keyboard = adb("shell", "dumpsys", "input_method")
-    if re.search(r"mInputShown=true|mShowRequested=true", keyboard):
+    if re.search(r"mInputShown=true", keyboard):
         gesture("keyevent", "KEYCODE_BACK")
 
 
 def fill_node(node, value):
     gesture("tap", *center(node))
     adb("shell", "input", "keyevent", "KEYCODE_MOVE_END")
-    length = len(node.get("text", ""))
+    length = 48 if node.get("password") == "true" else len(node.get("text", ""))
     if length:
         adb("shell", "input", "keyevent", *(["KEYCODE_DEL"] * length))
     if value:
@@ -174,7 +185,8 @@ def module(name):
 
 def reopen():
     adb("shell", "am", "force-stop", PACKAGE)
-    adb("shell", "am", "start", "-n", f"{PACKAGE}/.MainActivity")
+    adb("shell", "am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    time.sleep(1.5)
 
 
 def login(secret):
@@ -347,7 +359,8 @@ try:
     field("emailInput", email)
     field("passwordInput", password)
     control("authButton")
-    find(by_id("logoutButton"), "garaje después de crear cuenta")
+    time.sleep(2)
+    find(by_id("logoutButton"), "garaje después de crear cuenta", scans=9)
     account_created = True
     step("M001", "Registro aceptado y garaje visible", "01-registro")
     control("logoutButton")

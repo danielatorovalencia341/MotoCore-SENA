@@ -2,7 +2,7 @@ name: GA9 AA3 MotoCore APK HTTPS
 on:
   push:
     branches: [ga9-aa3-evidencias-motocore]
-    paths: [".github/workflows/ga9-aa3-motocore-qa.yml"]
+    paths: [".github/workflows/ga9-aa3-motocore-qa.yml", "GA9/AA3/ejecucion/**"]
 permissions:
   contents: read
 jobs:
